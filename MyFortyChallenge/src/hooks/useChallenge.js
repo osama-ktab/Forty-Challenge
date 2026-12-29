@@ -19,11 +19,15 @@ export function useChallenge() {
   }, [commit])
 
   const updateTask = useCallback((dayNumber, taskId, completed) => {
-    if (!challenge || !challenge.days[dayNumber]) return
+    if (!challenge || !Number.isInteger(dayNumber) || dayNumber < 1 || dayNumber > challenge.duration || !challenge.days[dayNumber]) return
     const todayDay = dayNumberForDate(challenge.startDate, localDateString())
     if (dayNumber > todayDay) return
     const task = challenge.tasks.find((item) => item.id === taskId)
-    if (!task || task.archived || dayNumber < task.activeFromDay) return
+    if (
+      !task ||
+      dayNumber < task.activeFromDay ||
+      (task.archived && task.archivedFromDay && dayNumber >= task.archivedFromDay)
+    ) return
 
     const nextChallenge = {
       ...challenge,
@@ -86,21 +90,33 @@ export function useChallenge() {
     commit({
       ...challenge,
       tasks: challenge.tasks.map((task) => task.id === taskId
-        ? { ...task, archived: true, archivedFromDay: currentDay }
+        ? { ...task, archived: true, archivedFromDay: currentDay + 1 }
         : task),
     })
   }, [challenge, commit])
 
   const reorderTasks = useCallback((taskIds) => {
     if (!challenge) return
+    const activeTasksById = new Map(
+      challenge.tasks.filter((task) => !task.archived).map((task) => [task.id, task]),
+    )
+    const orderedActiveTasks = []
+    const includedIds = new Set()
+    for (const id of taskIds) {
+      const task = activeTasksById.get(id)
+      if (task && !includedIds.has(id)) {
+        orderedActiveTasks.push({ ...task, order: orderedActiveTasks.length })
+        includedIds.add(id)
+      }
+    }
+    for (const task of challenge.tasks) {
+      if (!task.archived && !includedIds.has(task.id)) {
+        orderedActiveTasks.push({ ...task, order: orderedActiveTasks.length })
+      }
+    }
     commit({
       ...challenge,
-      tasks: taskIds
-        .map((id, order) => {
-          const task = challenge.tasks.find((item) => item.id === id)
-          return task ? { ...task, order } : null
-        })
-        .filter(Boolean),
+      tasks: [...orderedActiveTasks, ...challenge.tasks.filter((task) => task.archived)],
     })
   }, [challenge, commit])
 
