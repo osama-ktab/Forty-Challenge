@@ -1,0 +1,10 @@
+[
+  { "id": "tahajjud", "name": "صلاة التهجد" },
+  { "id": "charity", "name": "التصدق" },
+  { "id": "duha", "name": "صلاة الضحى" },
+  { "id": "memorization", "name": "حفظ صفحتين من القرآن" },
+  { "id": "dhikr", "name": "الذكر" },
+  { "id": "quranReading1", "name": "قراءة 5 صفحات من القرآن" },
+  { "id": "quranReading2", "name": "قراءة 5 صفحات إضافية" },
+  { "id": "nightPrayer", "name": "قيام الليل" }
+]
